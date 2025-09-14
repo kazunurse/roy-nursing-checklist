@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ロイの適応モデル - 看護実習チェックリスト</title>
+    <style>
+        :root {
+            --primary: #365C3B;
+            --primary-light: #4A7C59;
+            --primary-dark: #2D5016;
+            --secondary: #7B8A5C;
+            --accent: #8FBC8F;
+            --accent-light: #A8D4A8;
+            --warning: #D4A853;
+            --success: #2D5016;
+            --bg: #FFF3E7;
+            --card-bg: #FFFFFF;
+            --white: #FFFFFF;
+            --text-primary: #43311F;
+            --text-secondary: #5D4838;
+            --text-light: #8B7A6B;
+            --border: #E8DDD0;
+            --shadow: rgba(54, 92, 59, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic Pro', 'ヒラギノ角ゴ Pro W3', Meiryo, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 30px var(--shadow);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 24px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .header h1 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .header .emoji {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .progress-section {
+            background: var(--white);
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .progress-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .progress-bar {
+            background: var(--bg);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
+            height: 100%;
+            transition: width 0.4s ease;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .controls {
+            padding: 20px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .control-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+            border-color: var(--primary);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--warning) 0%, #C19B3E 100%);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .feature-toggles {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+
+        .toggle-info {
+            flex: 1;
+        }
+
+        .toggle-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .toggle-desc {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: var(--border);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .switch.active {
+            background: var(--primary);
+        }
+
+        .switch::before {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: var(--white);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .switch.active::before {
+            transform: translateX(22px);
+        }
+
+        .disease-selector {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .disease-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .disease-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .disease-btn {
+            padding: 8px 12px;
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .disease-btn.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .disease-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .patterns-container {
+            padding: 20px;
+            padding-bottom: 120px;
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, var(--accent-light) 0%, #C4E8C4 100%);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .info-banner h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-banner p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .pattern-card {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pattern-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .pattern-card.completed {
+            border-color: var(--success);
+            box-shadow: 0 4px 20px rgba(45, 80, 22, 0.3);
+        }
+
+        .pattern-card.highlighted {
+            border-color: var(--warning);
+            background: linear-gradient(135deg, #FFF9F0 0%, #FFF5E8 100%);
+        }
+
+        .pattern-card.completed::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--success) 0%, var(--accent) 100%);
+        }
+
+        .pattern-header {
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--white);
+            position: relative;
+        }
+
+        .pattern-card.completed .pattern-header {
+            background: linear-gradient(135deg, #F5F8F5 0%, #F0F5F0 100%);
+        }
+
+        .pattern-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .pattern-number {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px var(--shadow);
+        }
+
+        .pattern-card.completed .pattern-number {
+            background: linear-gradient(135deg, var(--success) 0%, var(--accent) 100%);
+        }
+
+        .pattern-card.highlighted .pattern-number {
+            background: linear-gradient(135deg, var(--warning) 0%, #C19B3E 100%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pattern-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .pattern-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .highlight-badge {
+            background: var(--warning);
+            color: var(--white);
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        .checkbox.checked {
+            background: linear-gradient(135deg, var(--success) 0%, var(--accent) 100%);
+            border-color: var(--success);
+            color: var(--white);
+            transform: scale(1.1);
+        }
+
+        .expand-icon {
+            font-size: 18px;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .pattern-card.expanded .expand-icon {
+            transform: rotate(90deg);
+            color: var(--primary);
+        }
+
+        .pattern-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .pattern-card.expanded .pattern-content {
+            max-height: 3000px;
+        }
+
+        .pattern-detail {
+            padding: 0 20px 24px;
+            border-top: 1px solid var(--border);
+            background: linear-gradient(180deg, #FEFEFD 0%, var(--white) 100%);
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+            padding-top: 16px;
+        }
+
+        .detail-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+        }
+
+        .detail-title .emoji {
+            font-size: 16px;
+        }
+
+        .detail-content {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .assessment-points {
+            list-style: none;
+        }
+
+        .assessment-points li {
+            position: relative;
+            padding: 8px 0 8px 20px;
+            margin-bottom: 4px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 10px 10px 10px 30px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .assessment-points li::before {
+            content: '●';
+            position: absolute;
+            left: 12px;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .question-list {
+            background: linear-gradient(135deg, var(--primary-light) 0%, #5A8860 100%);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .question-list p {
+            font-size: 13px;
+            margin-bottom: 8px;
+            padding: 12px;
+            background: var(--white);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(54, 92, 59, 0.1);
+        }
+
+        .question-list p:last-child {
+            margin-bottom: 0;
+        }
+
+        .soap-example {
+            background: linear-gradient(135deg, #F9F7F5 0%, #F4F1EE 100%);
+            border-radius: 12px;
+            padding: 16px;
+            border-left: 4px solid var(--secondary);
+            box-shadow: 0 2px 10px rgba(123, 138, 92, 0.1);
+        }
+
+        .soap-item {
+            margin-bottom: 10px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .soap-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .soap-label {
+            font-weight: 700;
+            color: var(--secondary);
+            display: inline-block;
+            width: 22px;
+            font-size: 13px;
+        }
+
+        .stimulus-analysis {
+            background: linear-gradient(135deg, #F0F8F0 0%, #E8F5E8 100%);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 12px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .stimulus-analysis h4 {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stimulus-analysis p {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .floating-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .floating-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--shadow);
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1) translateY(-2px);
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .floating-notes {
+            background: linear-gradient(135deg, var(--secondary) 0%, #6D7A50 100%);
+        }
+
+        .floating-help {
+            background: linear-gradient(135deg, var(--accent) 0%, #7FAC7F 100%);
+            font-size: 18px;
+        }
+
+        .notes-modal, .help-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(67, 49, 31, 0.7);
+            display: none;
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .notes-modal.show, .help-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            width: 90%;
+            max-width: 420px;
+            max-height: 85vh;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(67, 49, 31, 0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            height: 200px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 14px;
+            resize: vertical;
+            font-family: inherit;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(54, 92, 59, 0.1);
+        }
+
+        .help-content h3 {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .help-content p, .help-content li {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .help-content ul {
+            padding-left: 16px;
+            margin-bottom: 16px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--success) 0%, var(--accent) 100%);
+            color: var(--white);
+            padding: 16px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 3000;
+            box-shadow: 0 8px 30px rgba(45, 80, 22, 0.4);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                border-radius: 0;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .patterns-container {
+                padding: 16px;
+            }
+            
+            .pattern-header {
+                padding: 16px;
+            }
+            
+            .pattern-detail {
+                padding: 0 16px 20px;
+            }
+            
+            .floating-buttons {
+                bottom: 16px;
+                right: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🌱 ロイの適応モデル</h1>
+            <p>シスター・カリスタ・ロイ | 看護実習アセスメントアプリ</p>
+        </div>
+
+        <div class="progress-section">
+            <div class="progress-header">
+                <div class="progress-title">
+                    <span>📊</span>学習進捗
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progressText">0 / 19 完了</span>
+                <span id="progressPercent">0%</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <button class="btn btn-primary" onclick="expandAll()">📖 全て展開</button>
+                <button class="btn btn-secondary" onclick="collapseAll()">📝 全て閉じる</button>
+                <button class="btn btn-danger" onclick="resetAll()">🔄 リセット</button>
+            </div>
+            
+            <div class="feature-toggles">
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <div class="toggle-title">📚 学習モード</div>
+                        <div class="toggle-desc">SOAP例文と刺激評価解説を表示</div>
+                    </div>
+                    <div class="switch" id="studyModeSwitch" onclick="toggleStudyMode()"></div>
+                </div>
+                
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <div class="toggle-title">🏥 疾患別ガイド</div>
+                        <div class="toggle-desc">選択した疾患で重要な適応様式をハイライト</div>
+                    </div>
+                    <div class="switch" id="diseaseGuideSwitch" onclick="toggleDiseaseGuide()"></div>
+                </div>
+            </div>
+
+            <div class="disease-selector" id="diseaseSelector" style="display: none;">
+                <div class="disease-title">🔍 対象疾患を選択</div>
+                <div class="disease-grid">
+                    <div class="disease-btn" onclick="selectDisease('stroke')">脳梗塞</div>
+                    <div class="disease-btn" onclick="selectDisease('diabetes')">糖尿病</div>
+                    <div class="disease-btn" onclick="selectDisease('hypertension')">高血圧</div>
+                    <div class="disease-btn" onclick="selectDisease('heart_failure')">心不全</div>
+                    <div class="disease-btn" onclick="selectDisease('pneumonia')">肺炎</div>
+                    <div class="disease-btn" onclick="selectDisease('cancer')">がん</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="patterns-container" id="patternsContainer">
+            <div class="info-banner">
+                <h3>🌿 使い方のヒント</h3>
+                <p>ロイの適応モデルでは、患者さんの「適応的反応」と「非効果的反応」を4つの様式で観察します。刺激評価も忘れずにチェックしましょう！</p>
+            </div>
+        </div>
+
+        <div class="floating-buttons">
+            <button class="floating-btn floating-help" onclick="openHelp()" title="使い方">❓</button>
+            <button class="floating-btn floating-notes" onclick="openNotes()" title="実習メモ">📝</button>
+        </div>
+
+        <div class="notes-modal" id="notesModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">📝 実習メモ</h3>
+                    <button class="close-btn" onclick="closeNotes()">×</button>
+                </div>
+                <div class="modal-body">
+                    <textarea class="notes-textarea" id="notesTextarea" placeholder="患者さんの適応状況や気づいたこと、実習での学びをメモしてください...&#10;&#10;例：&#10;・〇〇さん（脳梗塞）：右片麻痺により活動・休息様式に非効果的反応&#10;・焦点刺激：運動機能の低下、関連刺激：自信の低下&#10;・自己概念様式への影響について観察が必要"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="help-modal" id="helpModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">❓ ロイの適応モデルについて</h3>
+                    <button class="close-btn" onclick="closeHelp()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="help-content">
+                        <h3>🌱 ロイの適応モデルとは</h3>
+                        <p>シスター・カリスタ・ロイによって開発された看護理論で、人間を「適応システム」として捉え、環境からの刺激に対する適応反応を4つの様式で評価します。</p>
+
+                        <h3>📊 4つの適応様式</h3>
+                        <ul>
+                            <li><strong>生理的様式：</strong>身体的機能と基本的生理学的ニーズ</li>
+                            <li><strong>自己概念様式：</strong>自分自身に対する信念と感情</li>
+                            <li><strong>役割機能様式：</strong>社会における役割の遂行</li>
+                            <li><strong>相互依存様式：</strong>他者との関係と愛情の授受</li>
+                        </ul>
+
+                        <h3>🎯 3つの刺激レベル</h3>
+                        <ul>
+                            <li><strong>焦点刺激：</strong>最も直接的に影響する刺激</li>
+                            <li><strong>関連刺激：</strong>焦点刺激と合わせて影響する刺激</li>
+                            <li><strong>残存刺激：</strong>過去の経験や信念による刺激</li>
+                        </ul>
+
+                        <h3>📝 実習での活用方法</h3>
+                        <ul>
+                            <li>患者の適応的反応と非効果的反応を分けて観察</li>
+                            <li>4つの適応様式すべてから情報収集</li>
+                            <li>刺激を特定して看護介入の方向性を決定</li>
+                            <li>適応能力の促進を目指した看護計画の立案</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        const adaptationModes = [
+            // 生理的様式（8項目）
+            {
+                id: 1,
+                name: "酸素化",
+                category: "生理的様式",
+                description: "呼吸・循環機能による酸素供給と利用の評価",
+                assessmentPoints: [
+                    "呼吸数、リズム、深度、呼吸音の観察",
+                    "SpO₂、動脈血ガス分析結果の評価",
+                    "血圧、脈拍、心電図所見の確認",
+                    "呼吸困難、チアノーゼ、浮腫の有無",
+                    "活動時の酸素化状況の変化"
+                ],
+                questions: [
+                    "息苦しさや胸の違和感はありますか？",
+                    "階段昇降時に息が切れることはありますか？",
+                    "夜間、息苦しくて起きることがありますか？",
+                    "痰が出ますか？色や量はどうですか？",
+                    "喫煙歴はありますか？"
+                ],
+                soapExample: {
+                    s: "「少し動くと息が苦しくなります」",
+                    o: "安静時SpO₂ 94%、歩行時88%、軽度の労作性呼吸困難あり",
+                    a: "慢性心不全による酸素化の非効果的反応が見られる",
+                    p: "酸素療法を継続し、活動時の酸素化を観察、段階的な活動拡大を図る"
+                },
+                stimulusAnalysis: "焦点刺激：心機能低下による心拍出量減少、関連刺激：活動量、不安、残存刺激：過去の呼吸困難体験"
+            },
+            {
+                id: 2,
+                name: "栄養",
+                category: "生理的様式",
+                description: "食事摂取と代謝機能の状態評価",
+                assessmentPoints: [
+                    "食事摂取量、摂取方法、嚥下状況",
+                    "体重、BMI、栄養状態の評価",
+                    "血液検査値（Alb、TP、Hb等）の確認",
+                    "消化器症状（嘔気、嘔吐、下痢等）の有無",
+                    "食事嗜好、文化的背景、宗教的制限"
+                ],
+                questions: [
+                    "食欲はいかがですか？好きな食べ物は？",
+                    "普段の食事時間と量を教えてください",
+                    "嚥下時に詰まる感じや痛みはありますか？",
+                    "アレルギーや食べられないものはありますか？",
+                    "最近体重の変化はありますか？"
+                ],
+                soapExample: {
+                    s: "「食欲がなくて半分も食べられません」",
+                    o: "食事摂取量50%、体重3kg減少（1か月で）、血清Alb 3.0g/dL",
+                    a: "食欲低下により栄養摂取不足の非効果的反応を示している",
+                    p: "栄養士と連携し、少量頻回食や嗜好に合わせた食事を提供、経過観察"
+                },
+                stimulusAnalysis: "焦点刺激：疾患による食欲低下、関連刺激：環境変化、薬剤副作用、残存刺激：過去の食事体験"
+            },
+            {
+                id: 3,
+                name: "排泄",
+                category: "生理的様式",
+                description: "排尿・排便機能の規則性と制御の評価",
+                assessmentPoints: [
+                    "排尿・排便の回数、量、性状の観察",
+                    "排泄パターンと規則性の評価",
+                    "尿意・便意の有無と感覚の確認",
+                    "失禁の有無とコントロール状況",
+                    "排泄時の症状（痛み、困難感等）"
+                ],
+                questions: [
+                    "排便の回数や便の硬さはいかがですか？",
+                    "排尿の回数や色に変化はありますか？",
+                    "排泄時に痛みや違和感はありますか？",
+                    "夜間、排尿のために起きますか？",
+                    "便秘や下痢の傾向はありますか？"
+                ],
+                soapExample: {
+                    s: "「3日間お通じがありません。お腹が張って苦しいです」",
+                    o: "最終排便3日前、腹部膨満感あり、腸蠕動音減弱",
+                    a: "便秘による排泄機能の非効果的反応を示している",
+                    p: "緩下剤の使用を検討、水分摂取促進、可能な範囲での活動を勧める"
+                },
+                stimulusAnalysis: "焦点刺激：活動量低下と水分摂取不足、関連刺激：環境変化、薬剤、残存刺激：排泄習慣"
+            },
+            {
+                id: 4,
+                name: "活動・休息",
+                category: "生理的様式",
+                description: "運動・活動と睡眠・休息のバランス評価",
+                assessmentPoints: [
+                    "ADLの自立度と移動能力の評価",
+                    "筋力、関節可動域、バランス機能",
+                    "睡眠時間、質、睡眠パターン",
+                    "疲労感、倦怠感の程度と持続",
+                    "活動に対する意欲と制限要因"
+                ],
+                questions: [
+                    "普段どのくらい体を動かしていますか？",
+                    "歩行や移動で困ることはありますか？",
+                    "夜はよく眠れていますか？何時間くらい？",
+                    "疲れやすさを感じますか？",
+                    "好きな運動や活動はありますか？"
+                ],
+                soapExample: {
+                    s: "「右手足が動かしにくくて、歩くのが不安です」",
+                    o: "右片麻痺、歩行時にふらつきあり、移動時見守りが必要",
+                    a: "片麻痺による活動機能の非効果的反応がある",
+                    p: "安全な移動方法を指導、リハビリと連携して段階的な活動拡大を図る"
+                },
+                stimulusAnalysis: "焦点刺激：脳梗塞による運動麻痺、関連刺激：転倒への不安、残存刺激：以前の活動能力"
+            },
+            {
+                id: 5,
+                name: "皮膚統合性",
+                category: "生理的様式",
+                description: "皮膚・粘膜の状態と創傷治癒の評価",
+                assessmentPoints: [
+                    "皮膚の色調、温度、湿度、弾力性",
+                    "創傷の有無、治癒過程の評価",
+                    "褥瘡リスクと予防対策の必要性",
+                    "皮膚疾患、アレルギー反応の有無",
+                    "清潔保持と皮膚ケアの状況"
+                ],
+                questions: [
+                    "皮膚のかゆみや痛みはありますか？",
+                    "傷やできものはありますか？",
+                    "皮膚が乾燥したり荒れたりしますか？",
+                    "アレルギー性の皮膚炎はありますか？",
+                    "普段のスキンケアはどのようにしていますか？"
+                ],
+                soapExample: {
+                    s: "「背中が痒くて夜も眠れません」",
+                    o: "背部に発赤とかき傷あり、乾燥が著明",
+                    a: "皮膚乾燥による皮膚統合性の非効果的反応を示している",
+                    p: "保湿剤の使用、環境調整、掻痒時の対処法を指導する"
+                },
+                stimulusAnalysis: "焦点刺激：皮膚乾燥、関連刺激：環境の湿度、年齢、残存刺激：スキンケア習慣"
+            },
+            {
+                id: 6,
+                name: "感覚",
+                category: "生理的様式",
+                description: "五感機能と神経系の働きの評価",
+                assessmentPoints: [
+                    "視覚、聴覚、触覚、味覚、嗅覚の機能",
+                    "痛み、しびれ、感覚麻痺の有無",
+                    "認知機能、見当識、意識レベル",
+                    "めまい、平衡感覚の障害",
+                    "感覚機能低下による安全リスク"
+                ],
+                questions: [
+                    "目や耳の調子はいかがですか？",
+                    "痛みやしびれを感じる場所はありますか？",
+                    "めまいやふらつきはありますか？",
+                    "味やにおいは普通に感じられますか？",
+                    "最近物忘れが増えたと思いますか？"
+                ],
+                soapExample: {
+                    s: "「右半身にしびれがあって、触られても分からない」",
+                    o: "右上下肢に感覚鈍麻、触覚・痛覚ともに低下",
+                    a: "脳血管障害による感覚機能の非効果的反応がある",
+                    p: "感覚刺激訓練を実施、安全対策を講じて事故予防に努める"
+                },
+                stimulusAnalysis: "焦点刺激：脳梗塞による感覚路損傷、関連刺激：不安、残存刺激：正常時の感覚記憶"
+            },
+            {
+                id: 7,
+                name: "体液・電解質",
+                category: "生理的様式",
+                description: "体液バランスと電解質調整機能の評価",
+                assessmentPoints: [
+                    "水分出納バランス（IN/OUT）",
+                    "浮腫、脱水症状の有無",
+                    "血液検査値（Na、K、Cl、BUN、Cr等）",
+                    "尿量、尿比重、尿性状の変化",
+                    "血圧、脈拍の変動と体液バランス"
+                ],
+                questions: [
+                    "普段どのくらい水分を摂取していますか？",
+                    "手足のむくみはありますか？",
+                    "口の渇きや唇の乾燥を感じますか？",
+                    "尿の色や量に変化はありますか？",
+                    "立ちくらみやめまいはありますか？"
+                ],
+                soapExample: {
+                    s: "「足がむくんで靴がきつくなりました」",
+                    o: "両下肢に圧痕性浮腫（+2）、体重2kg増加、尿量減少",
+                    a: "心不全による体液過剰の非効果的反応を示している",
+                    p: "水分・塩分制限を指導、利尿剤の効果を観察、体重・浮腫の経過観察"
+                },
+                stimulusAnalysis: "焦点刺激：心機能低下、関連刺激：塩分摂取、活動制限、残存刺激：体液バランスの認識不足"
+            },
+            {
+                id: 8,
+                name: "内分泌",
+                category: "生理的様式",
+                description: "ホルモン分泌と代謝調節機能の評価",
+                assessmentPoints: [
+                    "血糖値の変動と糖代謝の状態",
+                    "甲状腺機能、副腎機能の評価",
+                    "性ホルモンの影響と更年期症状",
+                    "ストレス反応とホルモンバランス",
+                    "薬剤による内分泌系への影響"
+                ],
+                questions: [
+                    "血糖値で指摘されたことはありますか？",
+                    "急に汗が出たり、動悸がしますか？",
+                    "体重の急激な増減はありますか？",
+                    "月経不順や更年期症状はありますか？",
+                    "ストレスを感じやすいですか？"
+                ],
+                soapExample: {
+                    s: "「最近、のどが渇いて夜中に何度も起きます」",
+                    o: "血糖値280mg/dL、HbA1c 10.2%、多飲多尿の症状あり",
+                    a: "糖尿病による代謝機能の非効果的反応を示している",
+                    p: "血糖コントロール、食事療法の指導、血糖自己測定の教育を実施"
+                },
+                stimulusAnalysis: "焦点刺激：高血糖状態、関連刺激：食事内容、運動不足、残存刺激：糖尿病への認識不足"
+            },
+
+            // 自己概念様式（2項目）
+            {
+                id: 9,
+                name: "身体的自己",
+                category: "自己概念様式",
+                description: "ボディイメージと身体機能への認識",
+                assessmentPoints: [
+                    "ボディイメージの変化と受容度",
+                    "身体機能の変化に対する認識",
+                    "外見の変化への適応状況",
+                    "身体能力への自信と不安",
+                    "身体的制限に対する反応"
+                ],
+                questions: [
+                    "自分の体についてどのように感じていますか？",
+                    "身体の変化で気になることはありますか？",
+                    "以前と比べて体の調子はいかがですか？",
+                    "鏡を見る時の気持ちはどうですか？",
+                    "体を動かすことに不安はありますか？"
+                ],
+                soapExample: {
+                    s: "「片麻痺になってから自分の体が嫌になりました」",
+                    o: "右片麻痺受容困難、鏡を見ることを避ける、表情暗い",
+                    a: "身体機能の変化により身体的自己概念の非効果的反応がある",
+                    p: "患者の気持ちを傾聴、段階的な身体受容を支援、リハビリへの参加を促進"
+                },
+                stimulusAnalysis: "焦点刺激：片麻痺による身体機能の変化、関連刺激：外見の変化、残存刺激：健常時の身体イメージ"
+            },
+            {
+                id: 10,
+                name: "個人的自己",
+                category: "自己概念様式",
+                description: "自己一貫性・自尊感情・道徳的自己の評価",
+                assessmentPoints: [
+                    "自己評価と自尊感情の状態",
+                    "自己効力感と自信の程度",
+                    "価値観や信念の一貫性",
+                    "将来への希望と目標設定",
+                    "自己同一性の保持状況"
+                ],
+                questions: [
+                    "自分自身についてどう思いますか？",
+                    "自分の良いところは何だと思いますか？",
+                    "将来についてどのように考えていますか？",
+                    "大切にしている価値観はありますか？",
+                    "自分らしさを保てていると思いますか？"
+                ],
+                soapExample: {
+                    s: "「もう何もできない役立たずです」",
+                    o: "自己否定的発言が多い、将来への希望を語らない、表情に活気がない",
+                    a: "疾患による個人的自己概念の非効果的反応を示している",
+                    p: "患者の価値を認める関わり、小さな成功体験を積み重ね、自己効力感を高める"
+                },
+                stimulusAnalysis: "焦点刺激：疾患による役割変化、関連刺激：家族関係の変化、残存刺激：以前の自己像"
+            },
+
+            // 役割機能様式（3項目）
+            {
+                id: 11,
+                name: "一次役割",
+                category: "役割機能様式",
+                description: "年齢・性別・発達段階に基づく基本的役割",
+                assessmentPoints: [
+                    "年齢に応じた発達課題の達成",
+                    "性別役割に対する認識と適応",
+                    "ライフステージの変化への対応",
+                    "基本的な社会的役割の遂行",
+                    "発達段階に応じた適応行動"
+                ],
+                questions: [
+                    "今の年齢に対してどのように感じていますか？",
+                    "男性（女性）としての役割をどう考えますか？",
+                    "人生の中で今はどんな時期だと思いますか？",
+                    "同年代の人と比べていかがですか？",
+                    "これからの人生で大切にしたいことは？"
+                ],
+                soapExample: {
+                    s: "「もう70歳だから仕方ないのかな」",
+                    o: "年齢による制限を受け入れている様子、消極的な発言が目立つ",
+                    a: "加齢による一次役割への適応的反応を示している",
+                    p: "年齢を重ねることの意味を一緒に考え、現在の能力に焦点を当てる"
+                },
+                stimulusAnalysis: "焦点刺激：加齢に伴う身体機能の変化、関連刺激：社会の高齢者観、残存刺激：若い頃の価値観"
+            },
+            {
+                id: 12,
+                name: "二次役割",
+                category: "役割機能様式",
+                description: "職業・配偶者・親などの獲得した役割",
+                assessmentPoints: [
+                    "職業における役割と責任の遂行",
+                    "配偶者・親としての役割適応",
+                    "社会的地位と期待される役割",
+                    "役割葛藤や役割過重の状況",
+                    "役割変化に対する適応能力"
+                ],
+                questions: [
+                    "お仕事ではどのような役割を担っていますか？",
+                    "家庭での役割について教えてください",
+                    "複数の役割で困ることはありますか？",
+                    "病気で役割に変化がありましたか？",
+                    "周囲から期待されていることは何ですか？"
+                ],
+                soapExample: {
+                    s: "「仕事を休んで家族に迷惑をかけています」",
+                    o: "家計の主要収入源、管理職として責任が重い、入院で職場に負担",
+                    a: "入院による二次役割遂行困難の非効果的反応がある",
+                    p: "役割への思いを傾聴、段階的復職への支援、ソーシャルワーカーとの連携"
+                },
+                stimulusAnalysis: "焦点刺激：疾患による休職、関連刺激：経済的不安、職場の期待、残存刺激：責任感の強さ"
+            },
+            {
+                id: 13,
+                name: "三次役割",
+                category: "役割機能様式",
+                description: "患者役割・学習者役割などの一時的役割",
+                assessmentPoints: [
+                    "患者役割の受容と適応状況",
+                    "治療への参加意欲と協力度",
+                    "学習者としての態度と能力",
+                    "新しい役割への適応過程",
+                    "一時的役割からの移行準備"
+                ],
+                questions: [
+                    "患者として治療を受けることをどう思いますか？",
+                    "病気や治療について学ぶ意欲はありますか？",
+                    "医療者との関わりはいかがですか？",
+                    "退院後の生活に向けて準備していることは？",
+                    "今回の入院で学んだことはありますか？"
+                ],
+                soapExample: {
+                    s: "「先生や看護師さんの言うことをちゃんと守りたい」",
+                    o: "治療に積極的、質問をよくする、指示を守る姿勢あり",
+                    a: "患者役割への適応的反応を示している",
+                    p: "学習意欲を活かした患者教育を実施、自己管理能力の向上を支援"
+                },
+                stimulusAnalysis: "焦点刺激：患者という新しい役割、関連刺激：治療への期待、残存刺激：学習習慣"
+            },
+
+            // 相互依存様式（2項目）
+            {
+                id: 14,
+                name: "重要他者関係",
+                category: "相互依存様式",
+                description: "家族・配偶者・親友など親密な関係性",
+                assessmentPoints: [
+                    "家族関係の質と満足度",
+                    "配偶者やパートナーとの関係",
+                    "親しい友人関係の有無",
+                    "愛情の授受と表現方法",
+                    "重要他者からのサポート状況"
+                ],
+                questions: [
+                    "家族との関係はいかがですか？",
+                    "一番大切に思っている人は誰ですか？",
+                    "困った時に相談できる人はいますか？",
+                    "愛情を感じたり表現したりできていますか？",
+                    "大切な人との時間は充実していますか？"
+                ],
+                soapExample: {
+                    s: "「妻がいつも支えてくれて感謝しています」",
+                    o: "妻の面会時は表情が明るい、手を握り合う、会話が弾む",
+                    a: "配偶者との重要他者関係で適応的反応を示している",
+                    p: "良好な関係を維持できるよう、面会環境を整備し、家族ケアも実施"
+                },
+                stimulusAnalysis: "焦点刺激：疾患による関係性の変化、関連刺激：入院環境、残存刺激：夫婦関係の歴史"
+            },
+            {
+                id: 15,
+                name: "支援システム",
+                category: "相互依存様式",
+                description: "医療者・社会資源・コミュニティとの関係",
+                assessmentPoints: [
+                    "医療チームとの関係構築",
+                    "社会資源の活用状況",
+                    "地域コミュニティとのつながり",
+                    "支援ネットワークの充実度",
+                    "援助要請能力と受け入れ"
+                ],
+                questions: [
+                    "医療スタッフとの関係はいかがですか？",
+                    "地域のサービスを利用していますか？",
+                    "近所の人とのお付き合いはありますか？",
+                    "困った時に助けを求めることはできますか？",
+                    "どのような支援があると助かりますか？"
+                ],
+                soapExample: {
+                    s: "「看護師さんには何でも相談できて安心です」",
+                    o: "医療者への信頼感あり、積極的にコミュニケーションを取る",
+                    a: "医療者との支援システムで適応的反応を示している",
+                    p: "良好な関係を維持し、退院後の支援体制構築に向けて連携する"
+                },
+                stimulusAnalysis: "焦点刺激：入院による支援ニーズの増大、関連刺激：医療者の態度、残存刺激：援助経験"
+            },
+
+            // 刺激評価（4項目）
+            {
+                id: 16,
+                name: "焦点刺激の評価",
+                category: "刺激評価",
+                description: "最も直接的に患者の行動に影響している刺激",
+                assessmentPoints: [
+                    "現在最も影響の大きい刺激の特定",
+                    "刺激の強度と継続時間の評価",
+                    "刺激に対する直接的反応の観察",
+                    "刺激の修正可能性の判断",
+                    "刺激除去・軽減の優先順位"
+                ],
+                questions: [
+                    "今一番困っていることは何ですか？",
+                    "最もストレスに感じることは？",
+                    "日常生活で最も影響を受けていることは？",
+                    "症状で一番辛いものは何ですか？",
+                    "治療で最も心配なことは？"
+                ],
+                soapExample: {
+                    s: "「手術の傷が痛くて動けません」",
+                    o: "術後創部痛（NRS 8/10）、体動困難、表情に苦痛様",
+                    a: "術後疼痛が焦点刺激として適応に最も大きく影響している",
+                    p: "疼痛コントロールを最優先に、鎮痛薬の調整と非薬物療法を併用"
+                },
+                stimulusAnalysis: "患者の適応に最も直接的に影響を与えている刺激を正確に特定することで、効果的な看護介入の方向性が決まる"
+            },
+            {
+                id: 17,
+                name: "関連刺激の評価",
+                category: "刺激評価",
+                description: "焦点刺激と合わせて患者の反応に影響する刺激",
+                assessmentPoints: [
+                    "焦点刺激を強化・軽減する要因",
+                    "環境的刺激の影響評価",
+                    "複数の関連刺激の相互作用",
+                    "刺激の調整可能性の検討",
+                    "関連刺激への間接的介入"
+                ],
+                questions: [
+                    "症状を悪化させるものは何ですか？",
+                    "楽になる時や場面はありますか？",
+                    "環境で気になることはありますか？",
+                    "他に心配なことや不安なことは？",
+                    "家族や周囲の反応はいかがですか？"
+                ],
+                soapExample: {
+                    s: "「痛みは夜間に強くなり、不安も増します」",
+                    o: "夜間疼痛増強、不眠、不安表出、面会者少ない",
+                    a: "疼痛（焦点刺激）に夜間環境・不安・孤独感（関連刺激）が影響",
+                    p: "夜間の環境調整、不安軽減ケア、面会調整を疼痛管理と併せて実施"
+                },
+                stimulusAnalysis: "関連刺激を調整することで、焦点刺激への反応を和らげ、全体的な適応状況を改善できる"
+            },
+            {
+                id: 18,
+                name: "残存刺激の評価",
+                category: "刺激評価",
+                description: "過去の経験や信念から影響する測定困難な刺激",
+                assessmentPoints: [
+                    "過去の医療体験と影響",
+                    "文化的背景と価値観",
+                    "宗教的信念と死生観",
+                    "家族歴と遺伝的要因",
+                    "人格特性と対処パターン"
+                ],
+                questions: [
+                    "以前に入院や手術の経験はありますか？",
+                    "医療に対してどのような印象を持っていますか？",
+                    "大切にしている信念や価値観はありますか？",
+                    "家族に同じような病気の人はいますか？",
+                    "困った時はどのように乗り越えてきましたか？"
+                ],
+                soapExample: {
+                    s: "「昔、手術で大変な思いをしたので怖いです」",
+                    o: "10年前の手術時の合併症体験あり、医療者への不信感",
+                    a: "過去の医療体験（残存刺激）が現在の治療への不安を増強",
+                    p: "過去の体験を傾聴し、現在の医療の安全性を丁寧に説明、信頼関係構築"
+                },
+                stimulusAnalysis: "目に見えにくい残存刺激を理解することで、患者の反応の根本原因を把握し、個別的なケアが可能"
+            },
+            {
+                id: 19,
+                name: "適応レベルの評価",
+                category: "刺激評価",
+                description: "患者の全体的な適応状況と看護介入の効果評価",
+                assessmentPoints: [
+                    "4つの適応様式の統合評価",
+                    "適応能力の範囲と限界",
+                    "ストレス耐性と回復力",
+                    "看護介入の効果測定",
+                    "適応促進要因の活用"
+                ],
+                questions: [
+                    "全体的に今の状況にどの程度適応できていますか？",
+                    "以前と比べて調子はいかがですか？",
+                    "看護師の関わりで変化はありましたか？",
+                    "今後についてどのように感じていますか？",
+                    "自分なりに工夫していることはありますか？"
+                ],
+                soapExample: {
+                    s: "「最初は不安でしたが、少しずつ慣れてきました」",
+                    o: "表情明るくなった、自発的行動増加、質問も積極的",
+                    a: "適応能力の向上が見られ、全体的な適応レベルが改善している",
+                    p: "適応的反応を強化し、さらなる適応促進に向けた支援を継続"
+                },
+                stimulusAnalysis: "患者の適応レベルを総合的に評価し、強みを活かした看護介入により適応能力をさらに向上させる"
+            }
+        ];
+
+        // 疾患別重要パターンの定義
+        const diseasePatterns = {
+            stroke: [1, 4, 6, 9, 10, 12, 14], // 脳梗塞：酸素化、活動・休息、感覚、身体的自己、個人的自己、二次役割、重要他者関係
+            diabetes: [2, 8, 9, 11, 16], // 糖尿病：栄養、内分泌、身体的自己、一次役割、焦点刺激の評価
+            hypertension: [1, 7, 10, 17, 19], // 高血圧：酸素化、体液・電解質、個人的自己、関連刺激の評価、適応レベルの評価
+            heart_failure: [1, 4, 7, 9, 14], // 心不全：酸素化、活動・休息、体液・電解質、身体的自己、重要他者関係
+            pneumonia: [1, 2, 4, 16, 17], // 肺炎：酸素化、栄養、活動・休息、焦点刺激の評価、関連刺激の評価
+            cancer: [2, 5, 9, 10, 15] // がん：栄養、皮膚統合性、身体的自己、個人的自己、支援システム
+        };
+
+        let completedPatterns = new Set();
+        let expandedPatterns = new Set();
+        let studyMode = false;
+        let diseaseGuideMode = false;
+        let selectedDisease = '';
+
+        function initializeApp() {
+            renderPatterns();
+            updateProgress();
+            loadSavedData();
+        }
+
+        function renderPatterns() {
+            const container = document.getElementById('patternsContainer');
+            const existingBanner = container.querySelector('.info-banner');
+            container.innerHTML = '';
+            
+            if (existingBanner) {
+                container.appendChild(existingBanner);
+            }
+
+            adaptationModes.forEach(mode => {
+                const isCompleted = completedPatterns.has(mode.id);
+                const isExpanded = expandedPatterns.has(mode.id);
+                const isHighlighted = diseaseGuideMode && selectedDisease && 
+                    diseasePatterns[selectedDisease] && diseasePatterns[selectedDisease].includes(mode.id);
+                
+                const patternCard = document.createElement('div');
+                patternCard.className = `pattern-card ${isCompleted ? 'completed' : ''} ${isExpanded ? 'expanded' : ''} ${isHighlighted ? 'highlighted' : ''}`;
+                patternCard.innerHTML = `
+                    <div class="pattern-header" onclick="togglePattern(${mode.id})">
+                        <div class="pattern-title">
+                            <div class="pattern-number">${mode.id}</div>
+                            <div class="pattern-name">
+                                ${isHighlighted ? '<span class="highlight-badge">重要</span>' : ''}
+                                ${mode.name}
+                                <div style="font-size: 11px; color: var(--text-light); font-weight: 400; margin-top: 2px;">
+                                    ${mode.category}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pattern-status">
+                            <div class="checkbox ${isCompleted ? 'checked' : ''}" onclick="event.stopPropagation(); toggleComplete(${mode.id})">
+                                ${isCompleted ? '✓' : ''}
+                            </div>
+                            <div class="expand-icon">▶</div>
+                        </div>
+                    </div>
+                    <div class="pattern-content">
+                        <div class="pattern-detail">
+                            ${studyMode ? `
+                            <div class="detail-section">
+                                <div class="detail-title"><span class="emoji">📖</span>適応様式の説明</div>
+                                <div class="detail-content">${mode.description}</div>
+                            </div>
+                            ` : ''}
+                            
+                            <div class="detail-section">
+                                <div class="detail-title"><span class="emoji">🎯</span>アセスメントのポイント</div>
+                                <ul class="assessment-points">
+                                    ${mode.assessmentPoints.map(point => `<li>${point}</li>`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <div class="detail-section">
+                                <div class="detail-title"><span class="emoji">💬</span>患者さんへの質問例</div>
+                                <div class="question-list">
+                                    ${mode.questions.map(q => `<p>${q}</p>`).join('')}
+                                </div>
+                            </div>
+                            
+                            ${studyMode ? `
+                            <div class="detail-section">
+                                <div class="detail-title"><span class="emoji">📋</span>SOAP記録例</div>
+                                <div class="soap-example">
+                                    <div class="soap-item"><span class="soap-label">S:</span> ${mode.soapExample.s}</div>
+                                    <div class="soap-item"><span class="soap-label">O:</span> ${mode.soapExample.o}</div>
+                                    <div class="soap-item"><span class="soap-label">A:</span> ${mode.soapExample.a}</div>
+                                    <div class="soap-item"><span class="soap-label">P:</span> ${mode.soapExample.p}</div>
+                                </div>
+                                ${mode.stimulusAnalysis ? `
+                                <div class="stimulus-analysis">
+                                    <h4><span class="emoji">🎯</span>刺激分析のポイント</h4>
+                                    <p>${mode.stimulusAnalysis}</p>
+                                </div>
+                                ` : ''}
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(patternCard);
+            });
+        }
+
+        function togglePattern(id) {
+            if (expandedPatterns.has(id)) {
+                expandedPatterns.delete(id);
+            } else {
+                expandedPatterns.add(id);
+            }
+            renderPatterns();
+            saveData();
+        }
+
+        function toggleComplete(id) {
+            if (completedPatterns.has(id)) {
+                completedPatterns.delete(id);
+                showToast('チェックを外しました 📝');
+            } else {
+                completedPatterns.add(id);
+                showToast('適応様式を完了しました！ 🌱');
+            }
+            renderPatterns();
+            updateProgress();
+            saveData();
+        }
+
+        function updateProgress() {
+            const total = adaptationModes.length;
+            const completed = completedPatterns.size;
+            const percentage = Math.round((completed / total) * 100);
+            
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${completed} / ${total} 完了`;
+            document.getElementById('progressPercent').textContent = percentage + '%';
+            
+            if (completed === total) {
+                showToast('🎉 全適応様式完了！実習お疲れ様でした！');
+            }
+        }
+
+        function expandAll() {
+            adaptationModes.forEach(mode => expandedPatterns.add(mode.id));
+            renderPatterns();
+            saveData();
+            showToast('全て展開しました 📖');
+        }
+
+        function collapseAll() {
+            expandedPatterns.clear();
+            renderPatterns();
+            saveData();
+            showToast('全て閉じました 📝');
+        }
+
+        function resetAll() {
+            if (confirm('全ての進捗をリセットしてもよろしいですか？\n（メモは保持されます）')) {
+                completedPatterns.clear();
+                expandedPatterns.clear();
+                renderPatterns();
+                updateProgress();
+                saveData();
+                showToast('🔄 進捗をリセットしました');
+            }
+        }
+
+        function toggleStudyMode() {
+            studyMode = !studyMode;
+            const switchElement = document.getElementById('studyModeSwitch');
+            switchElement.classList.toggle('active', studyMode);
+            renderPatterns();
+            saveData();
+            showToast(studyMode ? '📚 学習モードON - SOAP例文を表示' : '📱 シンプルモードON');
+        }
+
+        function toggleDiseaseGuide() {
+            diseaseGuideMode = !diseaseGuideMode;
+            const switchElement = document.getElementById('diseaseGuideSwitch');
+            const selector = document.getElementById('diseaseSelector');
+            
+            switchElement.classList.toggle('active', diseaseGuideMode);
+            selector.style.display = diseaseGuideMode ? 'block' : 'none';
+            
+            if (!diseaseGuideMode) {
+                selectedDisease = '';
+                document.querySelectorAll('.disease-btn').forEach(btn => btn.classList.remove('active'));
+            }
+            
+            renderPatterns();
+            saveData();
+            showToast(diseaseGuideMode ? '🏥 疾患別ガイドON' : '📱 通常モードON');
+        }
+
+        function selectDisease(disease) {
+            selectedDisease = selectedDisease === disease ? '' : disease;
+            
+            document.querySelectorAll('.disease-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (selectedDisease) {
+                document.querySelector(`[onclick="selectDisease('${disease}')"]`).classList.add('active');
+                const diseaseNames = {
+                    stroke: '脳梗塞',
+                    diabetes: '糖尿病',
+                    hypertension: '高血圧',
+                    heart_failure: '心不全',
+                    pneumonia: '肺炎',
+                    cancer: 'がん'
+                };
+                showToast(`🔍 ${diseaseNames[selectedDisease]}の重要適応様式をハイライト`);
+            }
+            
+            renderPatterns();
+            saveData();
+        }
+
+        function openNotes() {
+            document.getElementById('notesModal').classList.add('show');
+            const notes = localStorage.getItem('royNotes') || '';
+            document.getElementById('notesTextarea').value = notes;
+            document.getElementById('notesTextarea').focus();
+        }
+
+        function closeNotes() {
+            const notes = document.getElementById('notesTextarea').value;
+            localStorage.setItem('royNotes', notes);
+            document.getElementById('notesModal').classList.remove('show');
+            showToast('💾 メモを保存しました');
+        }
+
+        function openHelp() {
+            document.getElementById('helpModal').classList.add('show');
+        }
+
+        function closeHelp() {
+            document.getElementById('helpModal').classList.remove('show');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        function saveData() {
+            const data = {
+                completed: Array.from(completedPatterns),
+                expanded: Array.from(expandedPatterns),
+                studyMode: studyMode,
+                diseaseGuideMode: diseaseGuideMode,
+                selectedDisease: selectedDisease
+            };
+            localStorage.setItem('royData', JSON.stringify(data));
+        }
+
+        function loadSavedData() {
+            const savedData = localStorage.getItem('royData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                completedPatterns = new Set(data.completed || []);
+                expandedPatterns = new Set(data.expanded || []);
+                studyMode = data.studyMode || false;
+                diseaseGuideMode = data.diseaseGuideMode || false;
+                selectedDisease = data.selectedDisease || '';
+                
+                document.getElementById('studyModeSwitch').classList.toggle('active', studyMode);
+                document.getElementById('diseaseGuideSwitch').classList.toggle('active', diseaseGuideMode);
+                document.getElementById('diseaseSelector').style.display = diseaseGuideMode ? 'block' : 'none';
+                
+                if (selectedDisease) {
+                    document.querySelector(`[onclick="selectDisease('${selectedDisease}')"]`)?.classList.add('active');
+                }
+                
+                renderPatterns();
+                updateProgress();
+            }
+        }
+
+        // モーダル外クリックで閉じる
+        document.getElementById('notesModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeNotes();
+            }
+        });
+
+        document.getElementById('helpModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeHelp();
+            }
+        });
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
